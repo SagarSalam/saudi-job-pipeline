@@ -1,8 +1,8 @@
 # Saudi Job Pipeline
 
-An agentic, human-in-the-loop job search and application pipeline built for Saudi Arabia roles (AI Automation, Agentic AI, Software Engineering, Android/Flutter, and IT Support).
+An agentic, human in the loop job search and application pipeline built for Saudi Arabia roles (AI Automation, Agentic AI, Software Engineering, Android/Flutter, and IT Support).
 
-Every external action—connecting Gmail OAuth, opening browser automation, sending emails, or submitting portal forms—requires explicit per-item user approval.
+Every external action connecting Gmail OAuth, opening browser automation, sending emails or submitting portal forms—requires explicit per item user approval.
 
 ## Pipeline Architecture
 
