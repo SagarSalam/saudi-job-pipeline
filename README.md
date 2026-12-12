@@ -4,6 +4,40 @@ An agentic, human in the loop job search and application pipeline built for Saud
 
 Every external action connecting Gmail OAuth, opening browser automation, sending emails or submitting portal forms—requires explicit per item user approval.
 
+## Pipeline Overview
+
+```mermaid
+flowchart TD
+  Profile["data/profile.json & .env"] -->|"role targets & locations"| Scout["Scout"]
+  Scout -->|"10-25 deduplicated roles"| Roles["data/roles.json"]
+  Roles -->|"raw job listings"| Analyst["Analyst"]
+  MasterCV["data/master-cv.md"] -->|"verified skills & experience"| Analyst
+  Analyst -->|"fit scores & channels"| Analyzed["data/analyzed_roles.json"]
+  Analyzed -->|"matched roles"| Tailor["Tailor"]
+  MasterCV -->|"grounded CV facts"| Tailor
+  Profile -->|"candidate metadata"| Tailor
+  Tailor -->|"tailored_cv.md & cover_letter.md"| TailoredDir["data/tailored/role_id/"]
+  TailoredDir -->|"markdown documents"| PDFRenderer["PDF Renderer"]
+  PDFRenderer -->|"tailored_cv.pdf & cover_letter.pdf"| TailoredDir
+  Analyzed -->|"channels & contacts"| Scribe["Scribe"]
+  TailoredDir -->|"role-specific context"| Scribe
+  Scribe -->|"outreach drafts"| DraftsDir["data/drafts/"]
+  Scribe -->|"pending approval items"| Queue["data/queue.json"]
+  Queue -->|"queued applications"| Dispatcher["Dispatcher"]
+  TailoredDir -->|"PDF attachments"| Dispatcher
+  Profile -->|"contact & profile fields"| Dispatcher
+  Dispatcher -->|"approved emails"| Gmail["Gmail OAuth"]
+  Dispatcher -->|"approved portal forms"| Portals["Job Portals (Chrome)"]
+  Dispatcher -->|"sent, submitted, or skipped"| Log["data/dispatch_log.json"]
+```
+
+- **Scout:** Discovers and deduplicates 10–25 matching Saudi Arabia tech roles from reachable job boards into `data/roles.json`.
+- **Analyst:** Scores each role against `data/master-cv.md` and classifies the contact path (`direct_email`, `portal_only`, or `unclear`) in `data/analyzed_roles.json`.
+- **Tailor:** Writes a grounded `tailored_cv.md` and `cover_letter.md` per role inside `data/tailored/<role_id>/` without fabricating skills or dates.
+- **PDF Renderer:** Converts each role's `tailored_cv.md` and `cover_letter.md` into `tailored_cv.pdf` and `cover_letter.pdf` using headless Edge/Chrome.
+- **Scribe:** Drafts concise, human-sounding outreach messages in `data/drafts/` and builds the pending-approval queue in `data/queue.json`.
+- **Dispatcher:** Runs preflight checks, fills portal forms or prepares Gmail OAuth emails one by one for individual user approval, and logs results to `data/dispatch_log.json`.
+
 ## Pipeline Architecture
 
 1. **Scout** (`.agent/workflows/scout.md`, `scripts/scout_helper.py`)  
