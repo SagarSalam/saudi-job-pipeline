@@ -8,27 +8,27 @@ Every external action connecting Gmail OAuth, opening browser automation, sendin
 
 ```mermaid
 flowchart TD
-  Profile["data/profile.json & .env"] -->|"role targets & locations"| Scout["Scout"]
-  Scout -->|"10-25 deduplicated roles"| Roles["data/roles.json"]
+  Profile["data/profile.json and .env"] -->|"role targets and locations"| Scout["Scout"]
+  Scout -->|"10 to 25 deduplicated roles"| Roles["data/roles.json"]
   Roles -->|"raw job listings"| Analyst["Analyst"]
-  MasterCV["data/master-cv.md"] -->|"verified skills & experience"| Analyst
-  Analyst -->|"fit scores & channels"| Analyzed["data/analyzed_roles.json"]
+  MasterCV["data/master-cv.md"] -->|"verified skills and experience"| Analyst
+  Analyst -->|"fit scores and channels"| Analyzed["data/analyzed_roles.json"]
   Analyzed -->|"matched roles"| Tailor["Tailor"]
   MasterCV -->|"grounded CV facts"| Tailor
   Profile -->|"candidate metadata"| Tailor
-  Tailor -->|"tailored_cv.md & cover_letter.md"| TailoredDir["data/tailored/role_id/"]
+  Tailor -->|"tailored_cv.md and cover_letter.md"| TailoredDir["data/tailored/role_id"]
   TailoredDir -->|"markdown documents"| PDFRenderer["PDF Renderer"]
-  PDFRenderer -->|"tailored_cv.pdf & cover_letter.pdf"| TailoredDir
-  Analyzed -->|"channels & contacts"| Scribe["Scribe"]
-  TailoredDir -->|"role-specific context"| Scribe
-  Scribe -->|"outreach drafts"| DraftsDir["data/drafts/"]
+  PDFRenderer -->|"tailored_cv.pdf and cover_letter.pdf"| TailoredDir
+  Analyzed -->|"channels and contacts"| Scribe["Scribe"]
+  TailoredDir -->|"role specific context"| Scribe
+  Scribe -->|"outreach drafts"| DraftsDir["data/drafts"]
   Scribe -->|"pending approval items"| Queue["data/queue.json"]
   Queue -->|"queued applications"| Dispatcher["Dispatcher"]
   TailoredDir -->|"PDF attachments"| Dispatcher
-  Profile -->|"contact & profile fields"| Dispatcher
+  Profile -->|"contact and profile fields"| Dispatcher
   Dispatcher -->|"approved emails"| Gmail["Gmail OAuth"]
-  Dispatcher -->|"approved portal forms"| Portals["Job Portals (Chrome)"]
-  Dispatcher -->|"sent, submitted, or skipped"| Log["data/dispatch_log.json"]
+  Dispatcher -->|"approved portal forms"| Portals["Job Portals Chrome"]
+  Dispatcher -->|"sent submitted or skipped"| Log["data/dispatch_log.json"]
 ```
 
 - **Scout:** Discovers and deduplicates 10–25 matching Saudi Arabia tech roles from reachable job boards into `data/roles.json`.
